@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado Vestibulinho ETEC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma e séria, como o dia da prova; incentivo sem barulho.
+   IDEA: o caderno de questões ao lado da folha de respostas (cartão de bolinhas).
+   PICTURE: a própria prova: questão grande e o cartão de 50 bolinhas preenchidas a caneta azul.
+   COLOUR and TYPE: papel branco, tinta quase preta, azul de caneta; verde/vermelho só na correção. Archivo + Atkinson Hyperlegible.
+   LAYOUT: questão em coluna de leitura, cartão-resposta à direita (abaixo no celular). */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121419);--paper:light-dark(#f4f5f2,#1b1e25);--ink:light-dark(#16181d,#eceef2);
+ --mute:light-dark(#5d6370,#a3a9b5);--line:light-dark(#d9dbe0,#2f343e);--pen:light-dark(#1f47c9,#7d9cff);
+ --penbg:light-dark(#e8edfc,#1e2a4d);--ok:light-dark(#157347,#5fd39a);--okbg:light-dark(#e3f4ea,#16332a);
+ --bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fdeceb,#3a1d1d);--flag:light-dark(#b25e00,#ffb35c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ui{font-family:Archivo,system-ui,sans-serif}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.hide{display:none!important}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.btn.pri{background:var(--pen);border-color:var(--pen);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#0d1430}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#0d1430}}
+.btn:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.small{font-size:14px;color:var(--mute)}
+
+/* Início */
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center;min-height:calc(100vh - 40px)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:22px 0}
+.facts div{background:var(--bg);padding:14px 16px}.facts b{display:block;font:800 26px/1.1 Archivo,sans-serif}
+.facts span{font-size:14px;color:var(--mute)}
+label.f{display:block;font-weight:700;margin:6px 0}
+input[type=text]{width:100%;min-height:48px;font-size:17px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+.sheet{background:var(--paper);border-radius:16px;padding:24px;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgb(0 0 0 / .35);transform:rotate(1.2deg)}
+.sheet h3{margin:0 0 4px;font-size:15px;letter-spacing:.02em}
+.sheet .grid{margin-top:12px}
+.demo .b.on{animation:fill .5s ease both}
+@keyframes fill{from{background:transparent}to{background:var(--pen)}}
+@media(prefers-reduced-motion:reduce){.demo .b.on{animation:none}}
+
+/* Cartão-resposta */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.gr{display:flex;align-items:center;gap:4px;font:700 13px Archivo,sans-serif;border-radius:6px;padding:2px 4px;border:1.5px solid transparent;background:none;width:100%;text-align:left}
+.gr .n{width:22px;flex:none;text-align:right;color:var(--mute)}
+.gr.cur{border-color:var(--pen)}
+.gr.fl .n{color:var(--flag)}
+.b{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--mute);display:inline-grid;place-items:center;font:700 9px Archivo,sans-serif;color:var(--mute);flex:none}
+.b.on{background:var(--pen);border-color:var(--pen);color:transparent}
+
+/* Prova */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.who{font-weight:700;flex:1 1 160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font:800 22px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock.low{color:var(--bad)}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--pen);transition:width .3s}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(20px,4vw,48px);align-items:start}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.qn{font:800 15px Archivo,sans-serif;color:var(--mute)}
+.qn b{color:var(--ink);font-size:30px}
+.texto{background:var(--paper);border-left:4px solid var(--line);padding:14px 18px;border-radius:0 10px 10px 0;white-space:pre-wrap;margin:0 0 16px}
+.enun{font-size:19px;white-space:pre-wrap;margin:0 0 18px;max-width:68ch}
+.opts{display:grid;gap:10px;max-width:72ch}
+.op{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;line-height:1.45}
+.op:hover{border-color:var(--pen)}
+.op .L{width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font:800 14px Archivo,sans-serif;flex:none;margin-top:-2px}
+.op.sel{border-color:var(--pen);background:var(--penbg)}
+.op.sel .L{background:var(--pen);border-color:var(--pen);color:#fff}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.nav .sp{flex:1}
+.flagb[aria-pressed=true]{border-color:var(--flag);color:var(--flag)}
+aside.card{position:sticky;top:84px;background:var(--paper);border-radius:14px;padding:16px 16px 18px}
+aside.card h3{margin:0 0 2px;font-size:16px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 12px}
+
+/* Diálogo */
+.dlg{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg .box{background:var(--bg);border-radius:16px;padding:24px;max-width:440px;width:100%}
+
+/* Resultado */
+.score{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center;margin-bottom:40px}
+.big{font:800 clamp(72px,14vw,140px)/.9 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.big small{font-size:.35em;color:var(--mute)}
+.bars{display:grid;gap:14px}
+.bar .lb{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.bar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:4px}
+.bar .tr i{display:block;height:100%;background:var(--pen);border-radius:7px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.filters .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rev{border-top:1px solid var(--line);padding:22px 0}
+.rev .tag{display:inline-block;font:700 13px Archivo,sans-serif;padding:3px 10px;border-radius:20px;margin-left:8px}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.nil{background:var(--paper);color:var(--mute)}
+.rev .op{cursor:default}
+.rev .op.right{border-color:var(--ok);background:var(--okbg)}.rev .op.right .L{background:var(--ok);border-color:var(--ok);color:#fff}
+.rev .op.wrong{border-color:var(--bad);background:var(--badbg)}.rev .op.wrong .L{background:var(--bad);border-color:var(--bad);color:#fff}
+.com{margin-top:12px;padding:12px 16px;background:var(--paper);border-radius:10px;max-width:72ch}
+.com b{font-family:Archivo,sans-serif}
+
+@media(max-width:860px){.exam{grid-template-columns:minmax(0,1fr)}aside.card{position:static}.start,.score{grid-template-columns:minmax(0,1fr)}.start{min-height:0}.sheet{transform:none}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}.enun{font-size:18px}.top .btn{padding:8px 12px;min-height:44px}.who{flex-basis:100%;order:-1;font-size:14px}.lg{display:none}.top .in{gap:10px;row-gap:2px}#count{flex:1}}
+</style>
+</head>
+<body>
+
+<!-- INÍCIO -->
+<section id="inicio" class="wrap">
+ <div class="start">
+  <div>
+   <p class="small ui" style="font-weight:700;margin:0 0 8px">Ingresso no Ensino Médio · treino</p>
+   <h1>Simulado do Vestibulinho ETEC</h1>
+   <p style="max-width:56ch;margin:0">Faça a prova como no dia: 50 questões de múltipla escolha, uma única alternativa correta e 4 horas de tempo. No fim, você vê sua nota, os acertos por disciplina e o gabarito comentado.</p>
+   <div class="facts">
+    <div><b>50</b><span>questões objetivas</span></div>
+    <div><b>A a E</b><span>5 alternativas por questão</span></div>
+    <div><b>4 h</b><span>de prova, como no dia oficial</span></div>
+    <div><b>1 ponto</b><span>por acerto, sem redação</span></div>
+   </div>
+   <form id="fStart">
+    <label class="f" for="nome">Seu nome</label>
+    <input type="text" id="nome" autocomplete="given-name" placeholder="Digite seu nome para começar" required maxlength="60">
+    <div class="row">
+     <button class="btn pri" type="submit" id="bStart">Começar a prova</button>
+     <button class="btn hide" type="button" id="bResume">Continuar prova salva</button>
+    </div>
+   </form>
+   <p class="small" style="margin-top:18px;max-width:60ch">Simulado não oficial. As questões são originais, escritas no estilo da prova e com base no conteúdo do Ensino Fundamental (6º ao 9º ano): Língua Portuguesa, Matemática, Ciências, História e Geografia.</p>
+  </div>
+  <div class="sheet demo" aria-hidden="true">
+   <h3 class="ui">Folha de respostas</h3>
+   <div class="small">Marque uma única alternativa por questão.</div>
+   <div class="grid" id="demoGrid"></div>
+  </div>
+ </div>
+</section>
+
+<!-- PROVA -->
+<section id="prova" class="hide">
+ <div class="top"><div class="in">
+  <div class="who" id="who"></div>
+  <span class="small" id="count"></span>
+  <span class="clock" id="clock" aria-label="Tempo restante">4:00:00</span>
+  <button class="btn pri" id="bEnd">Entregar<span class="lg"> prova</span></button>
+ </div><div class="prog"><i id="progBar" style="width:0"></i></div></div>
+ <div class="wrap exam">
+  <main>
+   <div class="qhead"><div class="qn"><b id="qNum">1</b> / 50</div></div>
+   <div id="qTexto" class="texto hide"></div>
+   <p id="qEnun" class="enun"></p>
+   <div id="qOpts" class="opts" role="radiogroup" aria-labelledby="qEnun"></div>
+   <div class="nav">
+    <button class="btn" id="bPrev">← Anterior</button>
+    <button class="btn flagb" id="bFlag" aria-pressed="false">Marcar para revisar</button>
+    <span class="sp"></span>
+    <button class="btn pri" id="bNext">Próxima →</button>
+   </div>
+   <p class="small" style="margin-top:14px">Dica: use as teclas A a E para marcar e as setas ← → para trocar de questão.</p>
+  </main>
+  <aside class="card">
+   <h3 class="ui">Folha de respostas</h3>
+   <div class="small">Toque no número para ir à questão.</div>
+   <div class="legend"><span><span class="b on" style="width:12px;height:12px"></span> respondida</span><span style="color:var(--flag)">nº laranja: revisar</span></div>
+   <div class="grid" id="sheet"></div>
+  </aside>
+ </div>
+</section>
+
+<!-- RESULTADO -->
+<section id="resultado" class="hide wrap">
+ <div class="score">
+  <div>
+   <p class="small ui" style="font-weight:700;margin:0 0 6px" id="rWho"></p>
+   <div class="big" id="rScore"></div>
+   <p id="rMsg" style="font-size:19px;margin:14px 0 4px;max-width:44ch"></p>
+   <p class="small" id="rInfo"></p>
+   <div class="row"><button class="btn pri" id="bAgain">Refazer o simulado</button></div>
+  </div>
+  <div>
+   <h2>Acertos por disciplina</h2>
+   <div class="bars" id="rBars"></div>
+  </div>
+ </div>
+ <h2>Gabarito comentado</h2>
+ <div class="filters" id="filters">
+  <button class="btn" data-f="all" aria-pressed="true">Todas</button>
+  <button class="btn" data-f="bad" aria-pressed="false">Erradas</button>
+  <button class="btn" data-f="nil" aria-pressed="false">Em branco</button>
+  <button class="btn" data-f="ok" aria-pressed="false">Certas</button>
+ </div>
+ <div id="rList"></div>
+</section>
+
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+ <div class="box">
+  <h2 id="dlgT">Entregar a prova?</h2>
+  <p id="dlgMsg"></p>
+  <div class="row"><button class="btn pri" id="dOk">Entregar agora</button><button class="btn" id="dNo">Voltar à prova</button></div>
+ </div>
+</div>
+
+<script src="questoes.js"></script>
+<script>
+{
+const Q = window.QUESTOES, N = Q.length, L = "ABCDE", DUR = 4*60*60*1000, KEY = "simuladoEtec.v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S = null, tick = null, filter = "all";
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return null; } };
+const show = id => ["inicio","prova","resultado"].forEach(s => $(s).classList.toggle("hide", s !== id));
+
+// Demo da folha na capa
+$("demoGrid").innerHTML = Array.from({length:20}, (_, i) =>
+ `<div class="gr"><span class="n">${i+1}</span>${[...L].map((l, j) => `<span class="b${(i*7+3)%5===j && i<13 ? " on" : ""}" style="animation-delay:${i*.12}s">${l}</span>`).join("")}</div>`).join("");
+
+const saved = load();
+if (saved && !saved.done && saved.end > Date.now()) { $("bResume").classList.remove("hide"); $("nome").value = saved.nome; }
+if (saved && saved.done) $("nome").value = saved.nome;
+
+$("fStart").addEventListener("submit", e => {
+ e.preventDefault();
+ const nome = $("nome").value.trim(); if (!nome) return;
+ S = {nome, ans: Array(N).fill(null), flag: Array(N).fill(false), cur: 0, start: Date.now(), end: Date.now() + DUR, done: false};
+ save(); begin();
+});
+$("bResume").addEventListener("click", () => { S = load(); begin(); });
+
+function begin() {
+ $("who").textContent = S.nome; show("prova"); render(); clearInterval(tick); tick = setInterval(clock, 1000); clock(); window.scrollTo(0,0);
+}
+
+function clock() {
+ const left = S.end - Date.now();
+ if (left <= 0) { finish(true); return; }
+ const h = Math.floor(left/3.6e6), m = Math.floor(left%3.6e6/6e4), s = Math.floor(left%6e4/1e3);
+ $("clock").textContent = `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+ $("clock").classList.toggle("low", left < 15*60*1000);
+}
+
+function render() {
+ const i = S.cur, q = Q[i];
+ $("qNum").textContent = i + 1;
+ $("qTexto").classList.toggle("hide", !q.t); $("qTexto").textContent = q.t || "";
+ $("qEnun").textContent = q.q;
+ $("qOpts").innerHTML = q.o.map((o, j) =>
+  `<button class="op${S.ans[i] === j ? " sel" : ""}" role="radio" aria-checked="${S.ans[i] === j}" data-j="${j}"><span class="L">${L[j]}</span><span>${esc(o)}</span></button>`).join("");
+ $("bPrev").disabled = i === 0;
+ $("bNext").textContent = i === N-1 ? "Revisar e entregar" : "Próxima →";
+ $("bFlag").setAttribute("aria-pressed", S.flag[i]);
+ $("bFlag").textContent = S.flag[i] ? "Marcada para revisar" : "Marcar para revisar";
+ sheet();
+}
+
+function sheet() {
+ const done = S.ans.filter(a => a !== null).length;
+ $("count").textContent = `${done} de ${N} respondidas`;
+ $("progBar").style.width = (done/N*100) + "%";
+ $("sheet").innerHTML = Q.map((_, i) =>
+  `<button class="gr${i === S.cur ? " cur" : ""}${S.flag[i] ? " fl" : ""}" data-i="${i}" aria-label="Questão ${i+1}${S.ans[i] !== null ? ", resposta " + L[S.ans[i]] : ", em branco"}"><span class="n">${i+1}</span>${[...L].map((l, j) => `<span class="b${S.ans[i] === j ? " on" : ""}">${l}</span>`).join("")}</button>`).join("");
+}
+
+function pick(j) {
+ S.ans[S.cur] = S.ans[S.cur] === j ? null : j; save(); render();
+}
+function go(i) { if (i < 0 || i >= N) return; S.cur = i; save(); render(); $("qNum").scrollIntoView({block:"center", behavior:"instant"}); }
+
+$("qOpts").addEventListener("click", e => { const b = e.target.closest(".op"); if (b) pick(+b.dataset.j); });
+$("sheet").addEventListener("click", e => { const b = e.target.closest(".gr"); if (b) go(+b.dataset.i); });
+$("bPrev").addEventListener("click", () => go(S.cur - 1));
+$("bNext").addEventListener("click", () => S.cur === N-1 ? ask() : go(S.cur + 1));
+$("bFlag").addEventListener("click", () => { S.flag[S.cur] = !S.flag[S.cur]; save(); render(); });
+$("bEnd").addEventListener("click", ask);
+document.addEventListener("keydown", e => {
+ if ($("prova").classList.contains("hide") || !$("dlg").classList.contains("hide") || e.ctrlKey || e.metaKey || e.altKey) return;
+ const k = e.key.toUpperCase();
+ if (L.includes(k) && k.length === 1) pick(L.indexOf(k));
+ else if (e.key === "ArrowRight") go(S.cur + 1);
+ else if (e.key === "ArrowLeft") go(S.cur - 1);
+});
+
+function ask() {
+ const blank = S.ans.filter(a => a === null).length, fl = S.flag.filter(Boolean).length;
+ let m = blank ? `Você deixou ${blank} ${blank === 1 ? "questão" : "questões"} em branco. Questão em branco vale zero.` : "Você respondeu todas as questões.";
+ if (fl) m += ` ${fl} ${fl === 1 ? "está marcada" : "estão marcadas"} para revisar.`;
+ $("dlgMsg").textContent = m + " Depois de entregar, não dá para mudar as respostas.";
+ $("dlg").classList.remove("hide"); $("dNo").focus();
+}
+$("dNo").addEventListener("click", () => $("dlg").classList.add("hide"));
+$("dOk").addEventListener("click", () => { $("dlg").classList.add("hide"); finish(false); });
+$("dlg").addEventListener("keydown", e => { if (e.key === "Escape") $("dlg").classList.add("hide"); });
+
+function finish(timeout) {
+ clearInterval(tick);
+ S.done = true; S.finished = Math.min(Date.now(), S.end); S.timeout = timeout; save();
+ results();
+}
+
+function results() {
+ const ok = Q.filter((q, i) => S.ans[i] === q.a).length, blank = S.ans.filter(a => a === null).length;
+ const used = Math.round((S.finished - S.start) / 6e4);
+ $("rWho").textContent = S.nome + (S.timeout ? " · tempo esgotado" : "");
+ $("rScore").innerHTML = `${ok}<small> / ${N}</small>`;
+ const p = ok / N;
+ $("rMsg").textContent = p >= .8 ? "Excelente! Você está muito bem preparado(a) para o Vestibulinho." :
+  p >= .6 ? "Bom resultado! Revise as questões que errou para chegar ainda mais longe." :
+  p >= .4 ? "Você está no caminho. Veja o gabarito comentado e reforce as disciplinas com menos acertos." :
+  "Não desanime: cada simulado ensina. Leia os comentários com calma e tente de novo.";
+ $("rInfo").textContent = `${Math.round(p*100)}% de acertos · ${N - ok - blank} erradas · ${blank} em branco · tempo usado: ${Math.floor(used/60)}h${String(used%60).padStart(2,"0")}min`;
+ const ds = [...new Set(Q.map(q => q.d))];
+ $("rBars").innerHTML = ds.map(d => {
+  const idx = Q.map((q, i) => i).filter(i => Q[i].d === d), c = idx.filter(i => S.ans[i] === Q[i].a).length;
+  return `<div class="bar"><div class="lb"><span>${esc(d)}</span><span>${c} de ${idx.length}</span></div><div class="tr"><i style="width:${c/idx.length*100}%"></i></div></div>`;
+ }).join("");
+ list(); show("resultado"); window.scrollTo(0,0);
+}
+
+function list() {
+ $("rList").innerHTML = Q.map((q, i) => {
+  const a = S.ans[i], st = a === null ? "nil" : a === q.a ? "ok" : "bad";
+  if (filter !== "all" && filter !== st) return "";
+  const tag = {ok:"Certa", bad:"Errada", nil:"Em branco"}[st];
+  return `<div class="rev"><div class="qn"><b>${i+1}</b> · ${esc(q.d)}<span class="tag ${st}">${tag}</span></div>
+   ${q.t ? `<div class="texto" style="margin-top:12px">${esc(q.t)}</div>` : ""}
+   <p class="enun" style="margin-top:10px">${esc(q.q)}</p>
+   <div class="opts">${q.o.map((o, j) => `<div class="op${j === q.a ? " right" : ""}${j === a && a !== q.a ? " wrong" : ""}"><span class="L">${L[j]}</span><span>${esc(o)}${j === a ? " <span class=\"small\">(sua resposta)</span>" : ""}</span></div>`).join("")}</div>
+   <div class="com"><b>Resposta: ${L[q.a]}.</b> ${esc(q.e)}</div></div>`;
+ }).join("") || `<p class="small">Nenhuma questão nesta categoria.</p>`;
+}
+$("filters").addEventListener("click", e => {
+ const b = e.target.closest("[data-f]"); if (!b) return;
+ filter = b.dataset.f;
+ $("filters").querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b));
+ list();
+});
+$("bAgain").addEventListener("click", () => { show("inicio"); $("bResume").classList.add("hide"); $("nome").focus(); window.scrollTo(0,0); });
+
+// Retoma direto no resultado se a última prova já foi entregue? Não: começa na capa. Mas se o tempo acabou com a página fechada, corrige.
+if (saved && !saved.done && saved.end <= Date.now()) { S = saved; S.done = true; S.finished = S.end; S.timeout = true; save(); $("bResume").classList.add("hide"); }
+}
+</script>
+</body>
+</html>
