@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do professor</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel sóbrio de professor; o dado primeiro. IDEA: mapa de calor da prova: cada questão é uma célula, mais escura quanto mais alunos erraram.
+   COLOUR and TYPE: papel branco, tinta, azul de caneta, vermelho só para erro. Archivo + Atkinson. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121419);--paper:light-dark(#f4f5f2,#1b1e25);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5d6370,#a3a9b5);--line:light-dark(#d9dbe0,#2f343e);--pen:light-dark(#1f47c9,#7d9cff);--penbg:light-dark(#e8edfc,#1e2a4d);--ok:light-dark(#157347,#5fd39a);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ui,th,button{font-family:Archivo,system-ui,sans-serif}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:22px;margin:36px 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.hide{display:none!important}.small{font-size:14px;color:var(--mute)}
+input,select,button{font:inherit;color:inherit}
+input,select{min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--pen);border-color:var(--pen);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#0d1430}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#0d1430}}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.login{max-width:440px;margin:12vh auto}
+.login form{display:grid;gap:12px;margin-top:18px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:18px 0}
+.bar label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kpi div{background:var(--bg);padding:14px 16px}.kpi b{display:block;font:800 30px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}.kpi span{font-size:14px;color:var(--mute)}
+.heat{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font:700 14px Archivo,sans-serif;border:0;cursor:pointer;color:#fff;min-height:44px}
+.cell.nil{background:var(--paper);color:var(--mute);border:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(16px,3vw,40px)}
+.b{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.b .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden;grid-column:1/-1}.b .t i{display:block;height:100%;background:var(--pen)}
+.b .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.w{white-space:normal;min-width:240px}
+.det{background:var(--paper);border-radius:12px;padding:16px;margin-top:12px}
+.err{color:var(--bad)}.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<section id="login" class="login">
+ <h1>Painel do professor</h1>
+ <p class="small">Digite a senha de acesso dos professores.</p>
+ <form id="fLogin">
+  <input type="password" id="senha" placeholder="Senha" required autocomplete="current-password" inputmode="numeric">
+  <button class="btn pri" type="submit">Entrar</button>
+ </form>
+ <p id="msg" class="small" role="status"></p>
+ <p class="small"><a href="./">Voltar ao simulado</a></p>
+</section>
+
+<section id="app" class="wrap hide">
+ <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
+  <div><h1>Painel do professor</h1><div class="small" id="quem"></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bAtual">Atualizar</button><button class="btn" id="bSair">Sair</button></div>
+ </div>
+ <div class="bar">
+  <label>Prova<select id="fProva"></select></label>
+  <label>Turma<select id="fTurma"></select></label>
+ </div>
+ <div id="vazio" class="det hide">Ainda não há resultados para este filtro. Quando os alunos entregarem a prova, os dados aparecem aqui.</div>
+ <div id="conteudo">
+  <div class="kpi" id="kpi"></div>
+  <h2>Questões que mais caem em erro</h2>
+  <p class="small">Cada quadrado é uma questão. Quanto mais escuro, maior o percentual de erro. Toque para ver o enunciado, o assunto e a alternativa errada mais marcada.</p>
+  <div class="heat" id="heat"></div>
+  <div class="det hide" id="det"></div>
+  <div class="row2">
+   <div><h2>Desempenho por disciplina</h2><div id="porDisc"></div></div>
+   <div><h2>Assuntos com mais erros</h2><div id="porAss"></div></div>
+  </div>
+  <h2>Alunos</h2>
+  <div class="scroll"><table><thead><tr><th>Aluno</th><th>Turma</th><th>Prova</th><th class="n">Acertos</th><th class="n">Nota</th><th class="n">Em branco</th><th class="n">Tempo</th><th>Data</th></tr></thead><tbody id="alunos"></tbody></table></div>
+ </div>
+</section>
+
+<script src="config.js"></script>
+<script src="provas.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L = "ABCDE", PR = window.PROVAS;
+let DATA = [], SENHA = "";
+const rpc = async senha => {
+ const r = await fetch(window.CFG.URL + "/rest/v1/rpc/ver_tentativas", { method: "POST", headers: { apikey: window.CFG.KEY, Authorization: "Bearer " + window.CFG.KEY, "Content-Type": "application/json" }, body: JSON.stringify({ senha }) });
+ const j = await r.json().catch(() => ({}));
+ if (!r.ok) throw new Error(j.message || "Erro " + r.status);
+ return j;
+};
+$("fLogin").addEventListener("submit", async e => {
+ e.preventDefault(); $("msg").textContent = "Verificando…";
+ try { DATA = await rpc($("senha").value); SENHA = $("senha").value; try { sessionStorage.setItem("pp", SENHA); } catch (x) {} entrar(); }
+ catch (err) { $("msg").textContent = err.message; }
+});
+$("bSair").addEventListener("click", () => { try { sessionStorage.removeItem("pp"); } catch (x) {} location.reload(); });
+$("bAtual").addEventListener("click", carregar);
+
+function entrar() {
+ $("login").classList.add("hide"); $("app").classList.remove("hide");
+ $("quem").textContent = "Acesso de professor";
+ $("fProva").innerHTML = '<option value="">Todas as provas</option>' + PR.map(p => `<option value="${p.id}">${esc(p.nome)}: ${esc(p.nivel)}</option>`).join("");
+ filtros(); desenhar();
+}
+async function carregar() {
+ try { DATA = await rpc(SENHA); filtros(); desenhar(); } catch (err) { $("quem").textContent = "Erro ao atualizar: " + err.message; }
+}
+async function iniciar() {
+ let s = ""; try { s = sessionStorage.getItem("pp") || ""; } catch (x) {}
+ if (!s) return;
+ try { DATA = await rpc(s); SENHA = s; entrar(); } catch (err) { /* senha salva inválida */ }
+}
+function filtros() {
+ const turmas = [...new Set(DATA.map(d => d.turma).filter(Boolean))].sort();
+ const cur = $("fTurma").value;
+ $("fTurma").innerHTML = '<option value="">Todas as turmas</option>' + turmas.map(t => `<option>${esc(t)}</option>`).join("");
+ $("fTurma").value = turmas.includes(cur) ? cur : "";
+}
+$("fProva").addEventListener("change", desenhar); $("fTurma").addEventListener("change", desenhar);
+
+function desenhar() {
+ const pid = $("fProva").value, tu = $("fTurma").value;
+ const D = DATA.filter(d => (!pid || d.prova_id === pid) && (!tu || d.turma === tu));
+ $("vazio").classList.toggle("hide", D.length > 0); $("conteudo").classList.toggle("hide", D.length === 0);
+ if (!D.length) return;
+ const media = D.reduce((s, d) => s + d.acertos / d.total, 0) / D.length * 100;
+ const brancos = D.reduce((s, d) => s + d.respostas.filter(r => r < 0).length, 0) / D.length;
+ $("kpi").innerHTML = `<div><b>${D.length}</b><span>provas entregues</span></div><div><b>${new Set(D.map(d => d.nome.toLowerCase())).size}</b><span>alunos</span></div><div><b>${media.toFixed(0)}%</b><span>média de acertos</span></div><div><b>${Math.max(...D.map(d => d.acertos))}</b><span>maior nota (de 50)</span></div><div><b>${brancos.toFixed(1)}</b><span>questões em branco por prova</span></div>`;
+
+ // estatística por questão (só quando uma prova está selecionada para o mapa de calor)
+ const stat = (prova, list) => prova.questoes.map((q, i) => {
+  const cnt = [0, 0, 0, 0, 0], n = list.length; let ok = 0, br = 0;
+  list.forEach(d => { const r = d.respostas[i]; if (r === q.a) ok++; if (r < 0) br++; else if (r >= 0) cnt[r]++; });
+  return { i, q, n, ok, br, cnt, err: n ? (n - ok) / n : 0 };
+ });
+ if (pid) {
+  const P = PR.find(p => p.id === pid), st = stat(P, D);
+  $("heat").innerHTML = st.map(s => `<button class="cell" data-i="${s.i}" style="background:color-mix(in srgb, #b42318 ${Math.round(s.err * 100)}%, var(--paper));color:${s.err > .5 ? '#fff' : 'var(--ink)'}" title="Questão ${s.i + 1}: ${Math.round(s.err * 100)}% de erro" aria-label="Questão ${s.i + 1}, ${Math.round(s.err * 100)}% de erro">${s.i + 1}</button>`).join("");
+  $("heat").dataset.pid = pid; $("det").classList.add("hide");
+  $("heat").onclick = e => { const b = e.target.closest(".cell"); if (!b) return; const s = st[+b.dataset.i];
+   const wrongs = s.cnt.map((c, j) => [j, c]).filter(x => x[0] !== s.q.a).sort((a, b) => b[1] - a[1])[0];
+   $("det").classList.remove("hide");
+   $("det").innerHTML = `<b>Questão ${s.i + 1}</b> · ${esc(s.q.d)} · ${esc(s.q.s)}<br><span class="small">${Math.round(s.err * 100)}% erraram (${s.n - s.ok} de ${s.n}), ${s.br} em branco</span>${s.q.t ? `<p class="small" style="white-space:pre-wrap">${esc(s.q.t.slice(0, 280))}${s.q.t.length > 280 ? "…" : ""}</p>` : ""}<p>${esc(s.q.q)}</p><div class="small">Resposta certa: <b class="ok">${L[s.q.a]}) ${esc(s.q.o[s.q.a])}</b></div>${wrongs && wrongs[1] ? `<div class="small">Alternativa errada mais marcada: <b class="err">${L[wrongs[0]]}) ${esc(s.q.o[wrongs[0]])}</b> (${wrongs[1]} alunos)</div>` : ""}<p class="small">${esc(s.q.e)}</p>`; };
+ } else {
+  $("heat").innerHTML = '<div class="small" style="grid-column:1/-1">Escolha uma prova no filtro acima para ver o mapa de questões.</div>'; $("det").classList.add("hide");
+ }
+
+ // por disciplina e assunto (junta todas as provas filtradas)
+ const disc = {}, ass = {};
+ D.forEach(d => { const P = PR.find(p => p.id === d.prova_id); if (!P) return;
+  P.questoes.forEach((q, i) => { const r = d.respostas[i]; const hit = r === q.a ? 1 : 0;
+   (disc[q.d] = disc[q.d] || [0, 0]); disc[q.d][0] += hit; disc[q.d][1]++;
+   const k = q.d + " · " + q.s; (ass[k] = ass[k] || [0, 0]); ass[k][0] += hit; ass[k][1]++; }); });
+ const barra = (k, v) => `<div class="b"><span>${esc(k)}</span><span class="v">${(v[0] / v[1] * 100).toFixed(0)}% <span class="small">(${v[1]})</span></span><div class="t"><i style="width:${v[0] / v[1] * 100}%"></i></div></div>`;
+ $("porDisc").innerHTML = Object.entries(disc).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([k, v]) => barra(k, v)).join("");
+ $("porAss").innerHTML = Object.entries(ass).filter(([k, v]) => v[1] >= 3).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 12).map(([k, v]) => barra(k, v)).join("");
+
+ $("alunos").innerHTML = D.map(d => { const P = PR.find(p => p.id === d.prova_id); const m = Math.floor((d.tempo_seg || 0) / 60);
+  return `<tr><td>${esc(d.nome)}</td><td>${esc(d.turma || "")}</td><td>${esc(P ? P.nome + " (" + P.nivel + ")" : d.prova_id)}</td><td class="n">${d.acertos}/${d.total}</td><td class="n">${(d.acertos / d.total * 10).toFixed(1).replace(".", ",")}</td><td class="n">${d.respostas.filter(r => r < 0).length}</td><td class="n">${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}</td><td>${new Date(d.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td></tr>`; }).join("");
+}
+iniciar();
+}
+</script>
+</body>
+</html>
