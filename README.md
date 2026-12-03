@@ -1,7 +1,7 @@
 # Simulado Vestibulinho ETEC
 
 Simulado online, não oficial, do Vestibulinho ETEC (ingresso no Ensino Médio).
-5 provas de 50 questões (A a E, 4 horas), de fácil a muito difícil, no formato dos cadernos oficiais:
+5 provas de 50 questões (A a E, 4 horas), do nível 1 ao nível 5, no formato dos cadernos oficiais:
 um tema por prova e questões em blocos com texto de apoio. Correção automática, gabarito comentado e painel do professor.
 
 - `index.html`: simulado do aluno. `professor.html`: painel do professor (senha única, verificada no banco).

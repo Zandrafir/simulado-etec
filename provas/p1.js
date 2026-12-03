@@ -2,7 +2,7 @@
 // Formato: d=disciplina, s=assunto, tx=texto compartilhado, q=enunciado, o=alternativas,
 // a=índice da correta (se omitido, a correta é a primeira e a ordem é embaralhada no build), fx=1 mantém a ordem.
 (window.PROVAS = window.PROVAS || []).push({
-id: "p1", nome: "Prova 1", nivel: "Fácil", tema: "Alimentação e saúde",
+id: "p1", nome: "Prova 1", nivel: "Nível 1", tema: "Alimentação e saúde",
 textos: {
 feira: "A feira livre é uma das tradições mais antigas das cidades brasileiras. Uma vez por semana, as barracas ocupam a rua com frutas, verduras, legumes, peixes e pastéis. Além de oferecer alimentos frescos, muitas vezes vindos de pequenos produtores da região, a feira é um lugar de encontro: vizinhos conversam, feirantes anunciam seus produtos em voz alta e os clientes pechincham. No fim da manhã, na chamada “hora da xepa”, os preços caem para que nada se perca.",
 receita: "SALADA DE FRUTAS\nIngredientes: 2 bananas, 1 maçã, 1 laranja, 1 xícara de uvas e o suco de 1 limão.\nModo de preparo: Lave bem todas as frutas. Descasque a banana, a maçã e a laranja e corte tudo em pedaços pequenos. Misture as frutas em uma tigela e regue com o suco de limão, para que não escureçam. Leve à geladeira por 30 minutos e sirva gelada.",

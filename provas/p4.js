@@ -1,6 +1,6 @@
 // Prova 4 — Difícil — Tema: Cidades, tecnologia e informação
 (window.PROVAS = window.PROVAS || []).push({
-id: "p4", nome: "Prova 4", nivel: "Difícil", tema: "Cidades, tecnologia e informação",
+id: "p4", nome: "Prova 4", nivel: "Nível 4", tema: "Cidades, tecnologia e informação",
 textos: {
 lixo: "Cada brasileiro produz, em média, pouco mais de 1 kg de resíduos sólidos urbanos por dia. Desse total, cerca de metade é matéria orgânica, como restos de alimentos, e aproximadamente um terço é formado por materiais recicláveis secos, como papel, plástico, vidro e metais. No entanto, apenas uma pequena fração desse material reciclável é efetivamente recuperada, e uma parte importante desse trabalho é feita por catadores organizados em cooperativas. Embora a Política Nacional de Resíduos Sólidos, de 2010, tenha determinado o fim dos lixões, muitos municípios ainda descartam resíduos a céu aberto.",
 celular: "Um smartphone contém dezenas de elementos químicos. Entre eles estão o lítio (Li), na bateria; o silício (Si), nos chips; o cobre (Cu), nos circuitos; o ouro (Au), em contatos elétricos; e o índio (In), na tela sensível ao toque. Alguns desses elementos são extraídos em condições precárias em países da África e da Ásia. Quando descartado de maneira incorreta, o aparelho pode contaminar o solo e a água com metais pesados; quando reciclado, permite recuperar materiais valiosos, no que se chama de “mineração urbana”.",

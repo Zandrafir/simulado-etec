@@ -1,6 +1,6 @@
 // Prova 5 — Muito difícil — Tema: Amazônia, clima e biodiversidade
 (window.PROVAS = window.PROVAS || []).push({
-id: "p5", nome: "Prova 5", nivel: "Muito difícil", tema: "Amazônia, clima e biodiversidade",
+id: "p5", nome: "Prova 5", nivel: "Nível 5", tema: "Amazônia, clima e biodiversidade",
 textos: {
 rios: "A floresta amazônica funciona como uma enorme “bomba d’água”. Uma árvore grande pode transferir do solo para a atmosfera mais de 500 litros de água por dia pela transpiração. Estima-se que a floresta como um todo lance diariamente cerca de 20 bilhões de toneladas de vapor de água no ar, volume superior à vazão do próprio rio Amazonas, que despeja no oceano cerca de 17 bilhões de toneladas por dia. Esse vapor forma os chamados “rios voadores”: correntes de ar úmido que, barradas pela Cordilheira dos Andes, desviam-se para o sul e levam chuvas ao Centro-Oeste, ao Sudeste e ao Sul do Brasil.",
 desmate: "Dados de monitoramento por satélite indicaram a seguinte área desmatada na Amazônia Legal (valores aproximados, em km²):\n2019: 10.100\n2020: 10.900\n2021: 13.000\n2022: 11.600\n2023: 9.000\nPesquisadores alertam que, se o desmatamento ultrapassar um certo limite, que alguns estimam entre 20% e 25% da área original da floresta, partes dela podem entrar em um “ponto de não retorno”, transformando-se gradualmente em uma vegetação semelhante à de savana.",

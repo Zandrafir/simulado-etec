@@ -1,6 +1,6 @@
 // Prova 3 — Intermediário — Tema: Energia e mobilidade
 (window.PROVAS = window.PROVAS || []).push({
-id: "p3", nome: "Prova 3", nivel: "Intermediário", tema: "Energia e mobilidade",
+id: "p3", nome: "Prova 3", nivel: "Nível 3", tema: "Energia e mobilidade",
 textos: {
 matriz: "A matriz elétrica brasileira é considerada uma das mais limpas do mundo. Em um ano recente, a geração de eletricidade no país teve aproximadamente a seguinte composição:\nHidráulica: 60%\nEólica: 13%\nBiomassa: 8%\nSolar: 7%\nGás natural: 6%\nOutras (carvão, petróleo e nuclear): 6%\nEnquanto isso, a média mundial de participação das fontes renováveis na geração elétrica fica em torno de 30%.",
 eolica: "Os parques eólicos se espalharam pelo litoral e pelo interior do Nordeste brasileiro. Os ventos da região são constantes, sopram quase sempre na mesma direção e são mais fortes justamente no segundo semestre, período de seca, quando os reservatórios das hidrelétricas estão mais baixos. Por outro lado, comunidades vizinhas a alguns parques relatam ruído constante, conflitos pelo uso da terra e alterações na rotina de pesca e agricultura.",

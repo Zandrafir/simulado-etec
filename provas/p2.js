@@ -1,6 +1,6 @@
 // Prova 2 — Médio — Tema: Água
 (window.PROVAS = window.PROVAS || []).push({
-id: "p2", nome: "Prova 2", nivel: "Médio", tema: "Água",
+id: "p2", nome: "Prova 2", nivel: "Nível 2", tema: "Água",
 textos: {
 ciclo: "Apenas cerca de 2,5% de toda a água do planeta é doce, e a maior parte dela está congelada nas geleiras ou guardada no subsolo, em aquíferos. Mesmo assim, a água doce não acaba, pois circula constantemente no chamado ciclo hidrológico: o calor do Sol faz a água dos oceanos, rios e lagos evaporar; as plantas liberam vapor pela transpiração; o vapor sobe, esfria e forma as nuvens; a água volta à superfície como chuva, infiltra-se no solo ou escoa para os rios. O problema não é a quantidade de água no planeta, mas sua distribuição desigual e a poluição que torna parte dela imprópria para o consumo.",
 aquifero: "O Aquífero Guarani é uma das maiores reservas subterrâneas de água doce do mundo. Ele se estende por cerca de 1,2 milhão de km² sob o território de quatro países: Brasil, Argentina, Paraguai e Uruguai. Aproximadamente 70% de sua área fica em território brasileiro. Em muitas cidades do interior paulista, como Ribeirão Preto, a água que sai das torneiras vem de poços que alcançam esse aquífero.",
