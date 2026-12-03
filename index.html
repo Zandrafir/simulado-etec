@@ -44,6 +44,7 @@ button{cursor:pointer}
 label.f{display:block;font-weight:700;margin:6px 0}
 input[type=text]{width:100%;min-height:48px;font-size:17px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+.pgv img{width:100%;height:auto;border:1px solid #bbb;border-radius:6px;background:#fff;display:block}.pgn{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;font-size:14px}.pgn .btn{min-height:36px;padding:4px 12px}.opts.lt{grid-template-columns:repeat(5,1fr)}.opts.lt .op span:last-child{display:none}
 .picks{display:grid;gap:8px}
 .pk{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 .pk[aria-checked=true]{border-color:var(--pen);background:var(--penbg)}
@@ -200,9 +201,9 @@ aside.card h3{margin:0 0 2px;font-size:16px}
    <div class="row"><button class="btn pri" id="bAgain">Fazer outra prova</button></div>
   </div>
   <div>
-   <h2>Acertos por disciplina</h2>
+   <h2 id="hDisc">Acertos por disciplina</h2>
    <div class="bars" id="rBars"></div>
-   <h2 style="margin-top:28px;font-size:20px">Assuntos para revisar</h2>
+   <h2 id="hAss" style="margin-top:28px;font-size:20px">Assuntos para revisar</h2>
    <div class="assun" id="rAssun"></div>
   </div>
  </div>
@@ -226,14 +227,19 @@ aside.card h3{margin:0 0 2px;font-size:16px}
 
 <script src="config.js"></script>
 <script src="provas.js"></script>
+<script src="oficiais.js"></script>
 <script>
 {
-const PR = window.PROVAS, L = "ABCDE", DUR = 4*60*60*1000, KEY = "simuladoEtec.v2";
+const OFF = window.OFICIAIS.map(o => ({id:o.id, nome:o.nome, tema:"Caderno real, "+o.exame+", com gabarito oficial", nivel:"Prova oficial", off:o,
+ questoes:o.a.map((a, i) => ({off:1, pg:o.qp[i], c:o.c[i], a, d:"Competência C"+o.c[i], s:"", q:"", o:["","","","",""]}))}));
+const PR = window.PROVAS.concat(OFF), L = "ABCDE", DUR = 4*60*60*1000, KEY = "simuladoEtec.v2";
 let Q = [], N = 50, pick0 = PR[0].id;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let S = null, tick = null, filter = "all";
-const setProva = id => { const p = PR.find(x => x.id === id) || PR[0]; Q = p.questoes; N = Q.length; };
+let CUR = PR[0], vp = 0;
+const setProva = id => { const p = PR.find(x => x.id === id) || PR[0]; CUR = p; Q = p.questoes; N = Q.length; };
+const pgUrl = (o, n) => `oficiais/${o.pasta}/p-${String(n).padStart(2,"0")}.jpg`;
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return null; } };
@@ -243,7 +249,8 @@ const show = id => ["inicio","prova","resultado"].forEach(s => $(s).classList.to
 $("demoGrid").innerHTML = Array.from({length:20}, (_, i) =>
  `<div class="gr"><span class="n">${i+1}</span>${[...L].map((l, j) => `<span class="b${(i*7+3)%5===j && i<13 ? " on" : ""}" style="animation-delay:${i*.12}s">${l}</span>`).join("")}</div>`).join("");
 
-$("picks").innerHTML = PR.map(p => `<button type="button" class="pk" role="radio" aria-checked="${p.id === pick0}" data-id="${p.id}"><b>${esc(p.nome)}</b><span class="tm">${esc(p.tema)}</span><span class="nv">${esc(p.nivel)}</span></button>`).join("");
+const pk = p => `<button type="button" class="pk" role="radio" aria-checked="${p.id === pick0}" data-id="${p.id}"><b>${esc(p.nome)}</b><span class="tm">${esc(p.tema)}</span><span class="nv">${esc(p.nivel)}</span></button>`;
+$("picks").innerHTML = PR.filter(p => !p.off).map(pk).join("") + `<div class="small" style="font-weight:700;margin-top:8px">Provas oficiais anteriores (páginas reais do caderno e gabarito oficial)</div>` + PR.filter(p => p.off).map(pk).join("");
 $("picks").addEventListener("click", e => { const b = e.target.closest(".pk"); if (!b) return; pick0 = b.dataset.id; $("picks").querySelectorAll(".pk").forEach(x => x.setAttribute("aria-checked", x === b)); });
 const saved = load();
 if (saved && !saved.done && saved.end > Date.now()) { $("bResume").classList.remove("hide"); $("bResume").textContent = "Continuar " + (PR.find(p => p.id === saved.prova) || PR[0]).nome + " salva"; $("nome").value = saved.nome; }
@@ -273,10 +280,20 @@ function clock() {
 function render() {
  const i = S.cur, q = Q[i];
  $("qNum").textContent = i + 1; $("qTot").textContent = N;
- $("qTexto").classList.toggle("hide", !q.t); $("qTexto").textContent = q.t || "";
+ if (q.off) {
+  if (S.pgFor !== i) { S.pgFor = i; vp = q.pg; }
+  const o = CUR.off;
+  $("qTexto").className = "pgv"; $("qTexto").innerHTML = `<div class="pgn"><button class="btn" data-pg="-1"${vp <= 1 ? " disabled" : ""}>← Página anterior</button><span>Página ${vp} de ${o.paginas}${vp === q.pg ? "" : ` · a questão ${i+1} está na página ${q.pg}`}</span><button class="btn" data-pg="1"${vp >= o.paginas ? " disabled" : ""}>Próxima página →</button></div><img src="${pgUrl(o, vp)}" alt="Página ${vp} do caderno de prova">`;
+  $("qEnun").textContent = `Questão ${i+1}: leia no caderno acima e marque a alternativa.`;
+  $("qOpts").className = "opts lt";
+  $("qOpts").innerHTML = q.o.map((_, j) => `<button class="op${S.ans[i] === j ? " sel" : ""}" role="radio" aria-checked="${S.ans[i] === j}" data-j="${j}"><span class="L">${L[j]}</span><span>Alternativa ${L[j]}</span></button>`).join("");
+ } else {
+ $("qTexto").className = "texto" + (q.t ? "" : " hide"); $("qTexto").textContent = q.t || "";
  $("qEnun").textContent = q.q;
+ $("qOpts").className = "opts";
  $("qOpts").innerHTML = q.o.map((o, j) =>
   `<button class="op${S.ans[i] === j ? " sel" : ""}" role="radio" aria-checked="${S.ans[i] === j}" data-j="${j}"><span class="L">${L[j]}</span><span>${esc(o)}</span></button>`).join("");
+ }
  $("bPrev").disabled = i === 0;
  $("bNext").textContent = i === N-1 ? "Revisar e entregar" : "Próxima →";
  $("bFlag").setAttribute("aria-pressed", S.flag[i]);
@@ -286,7 +303,7 @@ function render() {
 
 function sheet() {
  const done = S.ans.filter(a => a !== null).length;
- $("count").textContent = `${(PR.find(p => p.id === S.prova) || PR[0]).nome} · ${done} de ${N}`;
+ $("count").textContent = `${CUR.nome} · ${done} de ${N}`;
  $("progBar").style.width = (done/N*100) + "%";
  $("sheet").innerHTML = Q.map((_, i) =>
   `<button class="gr${i === S.cur ? " cur" : ""}${S.flag[i] ? " fl" : ""}" data-i="${i}" aria-label="Questão ${i+1}${S.ans[i] !== null ? ", resposta " + L[S.ans[i]] : ", em branco"}"><span class="n">${i+1}</span>${[...L].map((l, j) => `<span class="b${S.ans[i] === j ? " on" : ""}">${l}</span>`).join("")}</button>`).join("");
@@ -297,6 +314,7 @@ function pick(j) {
 }
 function go(i) { if (i < 0 || i >= N) return; S.cur = i; save(); render(); $("qNum").scrollIntoView({block:"center", behavior:"instant"}); }
 
+$("qTexto").addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (b) { vp += +b.dataset.pg; render(); } });
 $("qOpts").addEventListener("click", e => { const b = e.target.closest(".op"); if (b) pick(+b.dataset.j); });
 $("sheet").addEventListener("click", e => { const b = e.target.closest(".gr"); if (b) go(+b.dataset.i); });
 $("bPrev").addEventListener("click", () => go(S.cur - 1));
@@ -332,7 +350,11 @@ function results() {
  setProva(S.prova);
  const ok = Q.filter((q, i) => S.ans[i] === q.a).length, blank = S.ans.filter(a => a === null).length;
  const used = Math.round((S.finished - S.start) / 6e4);
- $("rWho").textContent = S.nome + " · " + (PR.find(p => p.id === S.prova) || PR[0]).nome + (S.timeout ? " · tempo esgotado" : "");
+ const OFFM = !!CUR.off;
+ $("hDisc").textContent = OFFM ? "Acertos por competência (critérios de desempate C1 a C5)" : "Acertos por disciplina";
+ $("hAss").textContent = OFFM ? "Correção oficial" : "Assuntos para revisar";
+ $("gab").textContent = OFFM ? "Gabarito oficial" : "Gabarito comentado";
+ $("rWho").textContent = S.nome + " · " + CUR.nome + (S.timeout ? " · tempo esgotado" : "");
  $("rScore").innerHTML = `${ok}<small> / ${N}</small>`;
  const p = ok / N;
  $("rMsg").textContent = p >= .8 ? "Excelente! Você está muito bem preparado(a) para o Vestibulinho." :
@@ -346,6 +368,7 @@ function results() {
   return `<div class="bar"><div class="lb"><span>${esc(d)}</span><span>${c} de ${idx.length}</span></div><div class="tr"><i style="width:${c/idx.length*100}%"></i></div></div>`;
  }).join("");
  const as = {};
+ if (OFFM) { $("rAssun").innerHTML = `<div><span>Valem só os acertos: 1 ponto cada. Questão em branco, rasurada ou com mais de uma marca vale zero, como na prova real. O gabarito oficial está na lista abaixo, com link para a página do caderno.</span></div>`; list(); show("resultado"); window.scrollTo(0,0); enviar(); return; }
  Q.forEach((q, i) => { const k = q.d + " · " + q.s; (as[k] = as[k] || [0, 0]); as[k][1]++; if (S.ans[i] === q.a) as[k][0]++; });
  const fracos = Object.entries(as).filter(([k, v]) => v[0] < v[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 8);
  $("rAssun").innerHTML = fracos.length ? fracos.map(([k, v]) => `<div><span>${esc(k)}</span><b>${v[0]} de ${v[1]}</b></div>`).join("") : `<div><span>Você acertou todos os assuntos. Parabéns!</span></div>`;
@@ -367,6 +390,8 @@ function list() {
   const a = S.ans[i], st = a === null ? "nil" : a === q.a ? "ok" : "bad";
   if (filter !== "all" && filter !== st) return "";
   const tag = {ok:"Certa", bad:"Errada", nil:"Em branco"}[st];
+  if (q.off) return `<div class="rev"><div class="qn"><b>${i+1}</b> · ${esc(q.d)}<span class="tag ${st}">${tag}</span></div>
+   <p style="margin:10px 0 0">Gabarito oficial: <b>${L[q.a]}</b>${a === null ? " · você deixou em branco" : a === q.a ? "" : " · você marcou " + L[a]} · <a href="${pgUrl(CUR.off, q.pg)}" target="_blank" rel="noopener">ver a questão no caderno (página ${q.pg})</a></p></div>`;
   return `<div class="rev"><div class="qn"><b>${i+1}</b> · ${esc(q.d)}<span class="tag ${st}">${tag}</span></div>
    ${q.t ? `<div class="texto" style="margin-top:12px">${esc(q.t)}</div>` : ""}
    <p class="enun" style="margin-top:10px">${esc(q.q)}</p>

@@ -127,11 +127,12 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white
 
 <script src="config.js"></script>
 <script src="provas.js"></script>
+<script src="oficiais.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const L = "ABCDE", PR = window.PROVAS, DISC = ["Língua Portuguesa", "Matemática", "Ciências", "História", "Geografia"];
+const L = "ABCDE", PR = window.PROVAS.concat(window.OFICIAIS.map(o => ({id:o.id, nome:o.nome, nivel:"Prova oficial", tema:"Caderno real, "+o.exame+" (páginas do caderno e gabarito oficial)", off:o, questoes:o.a.map((a, i) => ({pg:o.qp[i], c:o.c[i], a, d:"Competência C"+o.c[i], s:"prova oficial", q:"Veja a questão no caderno (página "+o.qp[i]+").", o:["Alternativa A","Alternativa B","Alternativa C","Alternativa D","Alternativa E"], e:"Gabarito oficial do Centro Paula Souza."}))}))), DISC = ["Língua Portuguesa", "Matemática", "Ciências", "História", "Geografia"];
 let DATA = [], SENHA = "", provaSel = PR[0].id;
 const pct = x => Math.round(x * 100) + "%";
 const nome = p => `${p.nome}: ${p.nivel}`;
@@ -185,6 +186,12 @@ function provaView() {
  $("provaTopo").innerHTML = `<h2 style="margin-top:22px">${esc(P.nome)} · ${esc(P.nivel)}</h2><p style="margin:0">Tema da prova: <b>${esc(P.tema)}</b>. ${P.questoes.length} questões de múltipla escolha, 4 horas. ${D.length ? D.length + (D.length === 1 ? " aluno já fez" : " alunos já fizeram") + " esta prova." : "Nenhum aluno fez esta prova ainda."}</p>
   <h3 class="ui" style="margin:16px 0 0">Conteúdos cobrados</h3>
   <div class="cont">${DISC.filter(d => porD[d]).map(d => `<div><h3>${esc(d)} · ${Object.values(porD[d]).reduce((a, b) => a + b, 0)} questões</h3><div class="chips">${Object.entries(porD[d]).map(([s, n]) => `<span class="chip">${esc(s)}${n > 1 ? " (" + n + ")" : ""}</span>`).join("")}</div></div>`).join("")}</div>`;
+ if (P.off) { const o = P.off; $("provaTopo").insertAdjacentHTML("beforeend", `<p class="small">Caderno oficial completo, página a página (os alunos veem exatamente isto). Conteúdos por competência C1 a C5 (critérios de desempate). Abaixo, o gabarito oficial com o desempenho dos alunos em cada questão.</p>`);
+  $("idx").innerHTML = P.questoes.map((q, i) => `<a href="#q${i + 1}">${i + 1}</a>`).join("");
+  $("provaCorpo").innerHTML = `<details><summary class="ui" style="cursor:pointer;font-weight:700;margin:14px 0">Ver as ${o.paginas} páginas do caderno</summary>${Array.from({length:o.paginas}, (_, k) => `<img loading="lazy" src="oficiais/${o.pasta}/p-${String(k+1).padStart(2,"0")}.jpg" alt="Página ${k+1}" style="width:100%;max-width:820px;display:block;margin:10px 0;border:1px solid #bbb">`).join("")}</details>` +
+   P.questoes.map((q, i) => { const s = st[i], badge = s.n ? `<span class="st ${s.err > .5 ? "bad" : s.err < .25 ? "ok" : ""}">${pct(1 - s.err)} dos alunos acertaram (${s.ok} de ${s.n})</span>` : "";
+    return `<div class="q gab" id="q${i + 1}"><div class="qh"><b>Questão ${i + 1}</b><span class="small">${esc(q.d)} · página ${q.pg}</span>${badge}</div><div class="com"><b>Gabarito oficial: ${L[q.a]}.</b> <a href="oficiais/${o.pasta}/p-${String(q.pg).padStart(2,"0")}.jpg" target="_blank" rel="noopener">ver a questão no caderno</a></div></div>`; }).join("");
+  return; }
  $("idx").innerHTML = P.questoes.map((q, i) => `<a href="#q${i + 1}">${i + 1}</a>`).join("");
  let html = "", prev = null;
  P.questoes.forEach((q, i) => {
